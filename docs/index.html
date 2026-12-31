@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AvioWeave Dialogue demo</title>
+<meta name="description" content="Branching dialogue trees with Web Speech API voice delivery, personality line variation, and viseme-synced captions -- live interactive demo of the real exported functions.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AvioWeave Dialogue">
+<meta property="og:description" content="Branching dialogue trees with Web Speech API voice delivery, personality line variation, and viseme-synced captions -- live interactive demo.">
+<meta property="og:url" content="https://avioweave.github.io/dialogue/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AvioWeave Dialogue">
+<meta name="twitter:description" content="Branching dialogue trees with Web Speech API voice delivery, personality line variation, and viseme-synced captions -- live interactive demo.">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header>
+  <h1>AvioWeave Dialogue <small>demo</small></h1>
+  <p class="lede">A branching conversation with real Web Speech API voice-over, personality-flavored
+    lines, and viseme-synced captions -- this page calls the package's real exported functions.
+    <a href="https://github.com/avioweave/dialogue#readme">How to use it</a></p>
+</header>
+<main>
+  <section class="stage">
+    <div class="face">
+      <div class="mouth" id="mouth"></div>
+    </div>
+    <div class="speaker-name" id="speaker-name">--</div>
+    <div class="caption-box" aria-live="polite">
+      <span class="cap-speaker" id="cap-speaker"></span>
+      <span id="cap-text">Loading...</span>
+    </div>
+    <div class="choices" id="choices"></div>
+  </section>
+  <aside class="side">
+    <fieldset class="grp">
+      <legend>NPC</legend>
+      <label>Speaker
+        <select id="npcSel">
+          <option value="gruff">Gruff Guard</option>
+          <option value="cheerful">Cheerful Guard</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="voiceToggle" checked> Speak lines aloud (Web Speech API)</label>
+      <label>Rate <input type="range" id="rateInput" min="0.6" max="1.6" step="0.05" value="1"> <span id="rateOut">1</span></label>
+      <label>Pitch <input type="range" id="pitchInput" min="0.5" max="2" step="0.05" value="1"> <span id="pitchOut">1</span></label>
+      <button type="button" class="action" id="replayBtn">Replay current line</button>
+      <button type="button" class="action" id="restartBtn">Restart conversation</button>
+      <p class="note" id="speechNote"></p>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend>Dialogue state</legend>
+      <pre class="state-dump" id="stateDump"></pre>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend>Viseme / caption timing</legend>
+      <pre class="viseme-dump" id="visemeDump"></pre>
+    </fieldset>
+  </aside>
+</main>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

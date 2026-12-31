@@ -45,6 +45,27 @@ the 3D model is.
 - Not building a generative dialogue/chat model. Branching trees plus template variation, per the
   project's small-niche-model philosophy — no general LLM dependency at runtime.
 
+## Install
+
+```
+npm install @avioweave/dialogue
+```
+
+```ts
+import { enter, advance, VoiceDirector, WebSpeechVoiceBackend, flavorLine } from '@avioweave/dialogue';
+```
+
+## Demo
+
+Live branching conversation with real voice-over, personality-flavored captions, and a
+viseme-driven mouth shape: https://avioweave.github.io/dialogue/ (`docs/`, no build step --
+`docs/src/` is the committed ESM build output).
+
 ## Status
 
-Scaffold only as of 2026-12-31. See `avioweave/avioweave` tracker.
+v1 (2026-12-31): `src/tree.ts` (tree model + condition evaluation + traversal), `src/voice.ts`
+(Web Speech API backend behind a swappable `VoiceBackend` interface), `src/viseme.ts`
+(word-boundary-to-viseme heuristic), `src/personality.ts` (line variants + cadence flourishes),
+73 unit tests (vitest, mocked SpeechSynthesis for the voice layer), and the `docs/` Pages demo
+above. See `avioweave/avioweave` tracker for what's next (real `people` rig hookup, `quests`
+condition wiring).

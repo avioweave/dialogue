@@ -1,0 +1,76 @@
+{
+  "name": "@avioweave/dialogue",
+  "description": "Branching dialogue trees (data-driven JSON) with Web Speech API voice delivery, personality-flavored line variation, viseme/lip-sync timing hooks, and subtitle rendering for AvioWeave NPCs.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/avioweave/dialogue.git"
+  },
+  "homepage": "https://avioweave.github.io/dialogue/",
+  "bugs": {
+    "url": "https://github.com/avioweave/dialogue/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./tree": {
+      "types": "./dist/tree/index.d.ts",
+      "import": "./dist/tree.js",
+      "require": "./dist/tree.cjs"
+    },
+    "./voice": {
+      "types": "./dist/voice.d.ts",
+      "import": "./dist/voice.js",
+      "require": "./dist/voice.cjs"
+    },
+    "./viseme": {
+      "types": "./dist/viseme.d.ts",
+      "import": "./dist/viseme.js",
+      "require": "./dist/viseme.cjs"
+    },
+    "./personality": {
+      "types": "./dist/personality.d.ts",
+      "import": "./dist/personality.js",
+      "require": "./dist/personality.cjs"
+    }
+  },
+  "scripts": {
+    "prepare": "npm run build",
+    "build": "tsup src/index.ts src/tree.ts src/voice.ts src/viseme.ts src/personality.ts --format esm,cjs --dts --clean --sourcemap",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "avioweave",
+    "dialogue",
+    "branching-dialogue",
+    "web-speech-api",
+    "speech-synthesis",
+    "viseme",
+    "lip-sync",
+    "subtitles",
+    "npc"
+  ],
+  "author": "Lewis Moten <lewismoten@gmail.com>",
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@vitest/coverage-v8": "^4.1.10",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  }
+}
