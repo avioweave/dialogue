@@ -43,7 +43,26 @@ the 3D model is.
 ## Non-goals
 
 - Not building a generative dialogue/chat model. Branching trees plus template variation, per the
-  project's small-niche-model philosophy — no general LLM dependency at runtime.
+  project's small-niche-model philosophy — no general LLM dependency at runtime. An NPC's tree is
+  authored data walked by deterministic code (`src/tree.ts`); nothing re-decides a line or a branch
+  live, on every conversation turn.
+
+## Future tool: LLM tree-authoring assistant (not built yet)
+
+Org standard (Lewis, LLM-as-compiler-vs-interpreter rule): an LLM may produce a deterministic
+artifact **once**, which then runs identically every time — it must never re-decide runtime
+behavior on every turn. The one-time authoring step this repo's format is designed for:
+
+- A CLI/script (future `tools/author-tree.ts` or similar, not started) that takes a short prompt
+  (NPC personality, scene goal, quest hooks) and calls an LLM **once** to draft a
+  `DialogueTree` JSON document matching the `src/tree.ts` shapes above.
+- The output is committed as a plain JSON/TS asset and reviewed/edited like any other authored
+  content — the LLM is a drafting aid for a human author, not a thing the game calls at runtime.
+- `reachableNodeIds()` (already in `src/tree.ts`) is the intended lint check for that tool's
+  output: flag any node the draft left dangling or unreachable before it ships.
+- Runtime stays exactly `enter()`/`advance()` over the compiled tree — no network call, no
+  inference cost, no non-determinism, regardless of whether the tree was hand-written or
+  LLM-drafted.
 
 ## Install
 
