@@ -8,8 +8,9 @@ import {
   getAvailableChoices,
   getNode,
   getStartNode,
-  reachableNodeIds
-} from "./chunk-OUEEJZUN.js";
+  reachableNodeIds,
+  validateTree
+} from "./chunk-D4QPQYL3.js";
 export {
   DialogueTreeError,
   advance,
@@ -20,6 +21,7 @@ export {
   getAvailableChoices,
   getNode,
   getStartNode,
-  reachableNodeIds
+  reachableNodeIds,
+  validateTree
 };
 //# sourceMappingURL=tree.js.map

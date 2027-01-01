@@ -190,6 +190,13 @@ export function enter(tree: DialogueTree, state: DialogueState): AdvanceResult {
  * Walk every statically reachable node id from `start`, ignoring runtime
  * conditions (a structural reachability check, useful for authoring/lint
  * tools and tests to catch dangling or unreachable nodes).
+ *
+ * Note: this walk silently drops any `next`/choice `target` that doesn't
+ * resolve to a real node -- a broken reference just never gets added to the
+ * returned set. It does NOT by itself flag that the reference was broken
+ * (an authored node id, a typo'd target, and "never visited this run" all
+ * look identical from this function alone). Use `validateTree()` below to
+ * actually surface dangling references and authored-but-unreachable nodes.
  */
 export function reachableNodeIds(tree: DialogueTree): Set<string> {
   const seen = new Set<string>();
@@ -206,4 +213,55 @@ export function reachableNodeIds(tree: DialogueTree): Set<string> {
     }
   }
   return seen;
+}
+
+/** A single structural problem found by `validateTree()`. */
+export type TreeValidationIssue =
+  | { type: 'missing-start'; start: string }
+  | { type: 'dangling-next'; nodeId: string; target: string }
+  | { type: 'dangling-choice-target'; nodeId: string; choiceId: string; target: string }
+  | { type: 'duplicate-choice-id'; nodeId: string; choiceId: string }
+  | { type: 'unreachable-node'; nodeId: string };
+
+/**
+ * Authoring-time lint for a tree: every `next`/choice `target` resolves to a
+ * real node, every node's choice ids are unique, and every authored node is
+ * reachable from `start` (ignoring runtime conditions, same as
+ * `reachableNodeIds`). This is the actual validation the README's
+ * LLM-tree-authoring-assistant section describes -- `reachableNodeIds` alone
+ * does not catch dangling references, only unreachable ones, and only if you
+ * diff its result against every authored node id yourself.
+ */
+export function validateTree(tree: DialogueTree): TreeValidationIssue[] {
+  const issues: TreeValidationIssue[] = [];
+
+  if (!tree.nodes[tree.start]) {
+    issues.push({ type: 'missing-start', start: tree.start });
+  }
+
+  for (const node of Object.values(tree.nodes)) {
+    if (node.next !== undefined && !tree.nodes[node.next]) {
+      issues.push({ type: 'dangling-next', nodeId: node.id, target: node.next });
+    }
+
+    const seenChoiceIds = new Set<string>();
+    for (const choice of node.choices ?? []) {
+      if (seenChoiceIds.has(choice.id)) {
+        issues.push({ type: 'duplicate-choice-id', nodeId: node.id, choiceId: choice.id });
+      }
+      seenChoiceIds.add(choice.id);
+      if (!tree.nodes[choice.target]) {
+        issues.push({ type: 'dangling-choice-target', nodeId: node.id, choiceId: choice.id, target: choice.target });
+      }
+    }
+  }
+
+  const reachable = reachableNodeIds(tree);
+  for (const nodeId of Object.keys(tree.nodes)) {
+    if (!reachable.has(nodeId)) {
+      issues.push({ type: 'unreachable-node', nodeId });
+    }
+  }
+
+  return issues;
 }

@@ -99,6 +99,34 @@ function reachableNodeIds(tree) {
   }
   return seen;
 }
+function validateTree(tree) {
+  const issues = [];
+  if (!tree.nodes[tree.start]) {
+    issues.push({ type: "missing-start", start: tree.start });
+  }
+  for (const node of Object.values(tree.nodes)) {
+    if (node.next !== void 0 && !tree.nodes[node.next]) {
+      issues.push({ type: "dangling-next", nodeId: node.id, target: node.next });
+    }
+    const seenChoiceIds = /* @__PURE__ */ new Set();
+    for (const choice of node.choices ?? []) {
+      if (seenChoiceIds.has(choice.id)) {
+        issues.push({ type: "duplicate-choice-id", nodeId: node.id, choiceId: choice.id });
+      }
+      seenChoiceIds.add(choice.id);
+      if (!tree.nodes[choice.target]) {
+        issues.push({ type: "dangling-choice-target", nodeId: node.id, choiceId: choice.id, target: choice.target });
+      }
+    }
+  }
+  const reachable = reachableNodeIds(tree);
+  for (const nodeId of Object.keys(tree.nodes)) {
+    if (!reachable.has(nodeId)) {
+      issues.push({ type: "unreachable-node", nodeId });
+    }
+  }
+  return issues;
+}
 
 export {
   DialogueTreeError,
@@ -110,6 +138,7 @@ export {
   getAvailableChoices,
   advance,
   enter,
-  reachableNodeIds
+  reachableNodeIds,
+  validateTree
 };
-//# sourceMappingURL=chunk-OUEEJZUN.js.map
+//# sourceMappingURL=chunk-D4QPQYL3.js.map

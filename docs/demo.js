@@ -1,7 +1,7 @@
 // AvioWeave Dialogue demo. window.demo exposes a small API for headless checks.
-import { enter, advance, getAvailableChoices } from './src/tree.js';
+import { enter, advance, getAvailableChoices, validateTree } from './src/tree.js';
 import { VoiceDirector, WebSpeechVoiceBackend } from './src/voice.js';
-import { estimateWordTimings, wordsToVisemeCues, visemeAt } from './src/viseme.js';
+import { estimateWordTimings, wordsToVisemeCues, visemeAt, LiveVisemeCueTracker } from './src/viseme.js';
 import { flavorLine } from './src/personality.js';
 import { tree, personalities } from './sample-tree.js';
 
@@ -22,6 +22,13 @@ const visemeDump = $('visemeDump');
 const restartBtn = $('restartBtn');
 const replayBtn = $('replayBtn');
 const speechNote = $('speechNote');
+const validateDump = $('validateDump');
+
+const treeIssues = validateTree(tree);
+validateDump.textContent =
+  treeIssues.length === 0
+    ? 'No structural issues found (all next/choice targets resolve, no duplicate choice ids, every node reachable).'
+    : JSON.stringify(treeIssues, null, 2);
 
 const backend = new WebSpeechVoiceBackend();
 const director = new VoiceDirector(backend);
@@ -36,6 +43,8 @@ let currentHandle = null;
 let rafId = null;
 let playStartMs = 0;
 let cues = [];
+let liveTracker = null;
+let usingLiveCues = false;
 
 const VISEME_SHAPES = {
   rest: { w: 54, h: 20, radius: 10 },
@@ -76,11 +85,13 @@ function stopAnimation() {
 
 function animateVisemes() {
   const elapsed = Date.now() - playStartMs;
-  const viseme = visemeAt(cues, elapsed);
+  const activeCues = usingLiveCues ? liveTracker.getActiveCues(elapsed) : cues;
+  const viseme = visemeAt(activeCues, elapsed);
   applyVisemeShape(viseme);
-  visemeDump.textContent = `elapsed: ${elapsed}ms\nviseme: ${viseme}\ncues: ${cues.length}`;
-  const last = cues[cues.length - 1];
-  if (last && elapsed > last.startMs + last.durationMs + 200) {
+  const source = usingLiveCues ? 'live boundary events' : 'estimated (no speech or no boundary events yet)';
+  visemeDump.textContent = `elapsed: ${elapsed}ms\nviseme: ${viseme}\ncues: ${activeCues.length}\nsource: ${source}`;
+  const last = activeCues[activeCues.length - 1];
+  if (last && !usingLiveCues && elapsed > last.startMs + last.durationMs + 200) {
     stopAnimation();
     return;
   }
@@ -91,6 +102,8 @@ function speakLine(text) {
   director.stopAll();
   stopAnimation();
   cues = wordsToVisemeCues(estimateWordTimings(text));
+  liveTracker = new LiveVisemeCueTracker();
+  usingLiveCues = false;
   const npc = currentNpc();
   playStartMs = Date.now();
 
@@ -102,10 +115,16 @@ function speakLine(text) {
         playStartMs = Date.now();
       },
       onBoundary: (event) => {
-        // Re-derive cues from real boundary timing once we have at least one.
-        visemeDump.textContent = `boundary charIndex=${event.charIndex} elapsedMs=${Math.round(event.elapsedMs)}`;
+        // Real word-boundary timing is more accurate than the text-length
+        // estimate above (speech rate/voice/punctuation all shift it), so
+        // once boundary events actually arrive, drive the mouth from them.
+        usingLiveCues = true;
+        liveTracker.onBoundary(text, event);
       },
-      onEnd: () => stopAnimation(),
+      onEnd: () => {
+        if (usingLiveCues) liveTracker.onEnd(Date.now() - playStartMs);
+        stopAnimation();
+      },
       onError: () => stopAnimation(),
     });
   }
@@ -215,4 +234,6 @@ window.demo = {
   },
   restart,
   voiceAvailable: director.available,
+  treeIssues,
+  isUsingLiveVisemeCues: () => usingLiveCues,
 };

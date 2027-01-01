@@ -9,6 +9,7 @@ import {
   getNode,
   getStartNode,
   reachableNodeIds,
+  validateTree,
   DialogueTreeError,
   type DialogueTree,
 } from './tree.ts';
@@ -259,5 +260,68 @@ describe('reachableNodeIds', () => {
     const ids = reachableNodeIds(danglingTree);
     expect(ids.has('dangling')).toBe(true);
     expect(ids.has('does-not-exist')).toBe(false);
+  });
+});
+
+describe('validateTree', () => {
+  it('reports no issues for the well-formed fixture except the known unreachable/dangling fixtures', () => {
+    const issues = validateTree(tree);
+    // the fixture intentionally includes an unreachable gated-start node and
+    // a dangling node with a broken `next` -- both should be caught.
+    expect(issues).toContainEqual({ type: 'unreachable-node', nodeId: 'gated-start' });
+    expect(issues).toContainEqual({ type: 'unreachable-node', nodeId: 'dangling' });
+    expect(issues).toContainEqual({ type: 'dangling-next', nodeId: 'dangling', target: 'does-not-exist' });
+  });
+
+  it('is clean for a tree with no structural problems', () => {
+    const cleanTree: DialogueTree = {
+      id: 'clean',
+      start: 'a',
+      nodes: {
+        a: { id: 'a', speaker: 'x', line: 'hi', next: 'b' },
+        b: { id: 'b', speaker: 'x', line: 'bye' },
+      },
+    };
+    expect(validateTree(cleanTree)).toEqual([]);
+  });
+
+  it('flags a dangling choice target', () => {
+    const broken: DialogueTree = {
+      id: 'broken',
+      start: 'a',
+      nodes: {
+        a: { id: 'a', speaker: 'x', line: 'hi', choices: [{ id: 'go', text: 'go', target: 'nowhere' }] },
+      },
+    };
+    expect(validateTree(broken)).toContainEqual({
+      type: 'dangling-choice-target',
+      nodeId: 'a',
+      choiceId: 'go',
+      target: 'nowhere',
+    });
+  });
+
+  it('flags a missing start node', () => {
+    const broken: DialogueTree = { id: 'broken', start: 'nope', nodes: {} };
+    expect(validateTree(broken)).toContainEqual({ type: 'missing-start', start: 'nope' });
+  });
+
+  it('flags duplicate choice ids on the same node', () => {
+    const broken: DialogueTree = {
+      id: 'broken',
+      start: 'a',
+      nodes: {
+        a: {
+          id: 'a',
+          speaker: 'x',
+          line: 'hi',
+          choices: [
+            { id: 'go', text: 'go', target: 'a' },
+            { id: 'go', text: 'go again', target: 'a' },
+          ],
+        },
+      },
+    };
+    expect(validateTree(broken)).toContainEqual({ type: 'duplicate-choice-id', nodeId: 'a', choiceId: 'go' });
   });
 });

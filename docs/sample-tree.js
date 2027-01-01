@@ -66,6 +66,10 @@ export const personalities = {
     voice: { rate: 0.95, pitch: 0.75 },
     variants: {
       greet: { gruff: ['State your business, now.'] },
+      'quest-offer': { gruff: ['Bandits past the ridge. Deal with it.'] },
+      'quest-accepted': { gruff: ["Good. Don't make me regret it."] },
+      'quest-declined': { gruff: ['Fine. Road stays shut.'] },
+      'badge-reply': { gruff: ['Badge-holder. Go.'] },
       farewell: { gruff: ['Move it along.'] },
     },
   },
@@ -75,6 +79,12 @@ export const personalities = {
     voice: { rate: 1.08, pitch: 1.25 },
     variants: {
       greet: { cheerful: ["Oh, hello there! What brings you to the ridge gate?"] },
+      'quest-offer': {
+        cheerful: ["Oh, it's terrible -- bandits keep raiding the caravans past the ridge! Could you help?"],
+      },
+      'quest-accepted': { cheerful: ["Wonderful! Come back and there'll be a reward waiting for you!"] },
+      'quest-declined': { cheerful: ["Oh, that's alright, I understand. The road stays closed for now, though."] },
+      'badge-reply': { cheerful: ['Oh, a badge-holder! Go right ahead, and good luck out there!'] },
       farewell: { cheerful: ['Safe travels, friend!'] },
     },
   },

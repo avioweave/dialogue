@@ -4,6 +4,7 @@ import {
   estimateWordTimings,
   visemeAt,
   wordsToVisemeCues,
+  LiveVisemeCueTracker,
   type VisemeCue,
 } from './viseme.ts';
 
@@ -130,5 +131,62 @@ describe('visemeAt', () => {
 
   it('returns rest for an empty cue list', () => {
     expect(visemeAt([], 0)).toBe('rest');
+  });
+});
+
+describe('LiveVisemeCueTracker', () => {
+  it('starts with no cues and no pending word', () => {
+    const tracker = new LiveVisemeCueTracker();
+    expect(tracker.getActiveCues(0)).toEqual([]);
+  });
+
+  it('closes the previous word on the next boundary, using real elapsed timing', () => {
+    const tracker = new LiveVisemeCueTracker();
+    const text = 'Halt. State your business.';
+    tracker.onBoundary(text, { charIndex: 0, charLength: 5, elapsedMs: 0 }); // "Halt."
+    tracker.onBoundary(text, { charIndex: 6, charLength: 6, elapsedMs: 120 }); // "State "
+
+    const cues = tracker.getActiveCues(120);
+    expect(cues).toHaveLength(2); // first word closed, second word pending (estimated)
+    expect(cues[0]?.word).toBe('Halt.');
+    expect(cues[0]?.startMs).toBe(0);
+    expect(cues[0]?.durationMs).toBe(120); // real measured gap, not a char-length guess
+  });
+
+  it('includes an estimated cue for the in-flight word before it is closed', () => {
+    const tracker = new LiveVisemeCueTracker();
+    tracker.onBoundary('maybe soon', { charIndex: 0, charLength: 5, elapsedMs: 0 });
+    const active = tracker.getActiveCues(10);
+    expect(active).toHaveLength(1);
+    expect(active[0]?.word).toBe('maybe');
+    expect(active[0]?.viseme).toBe('MBP');
+  });
+
+  it('derives the word from charIndex alone when charLength is absent', () => {
+    const tracker = new LiveVisemeCueTracker();
+    tracker.onBoundary('forest trail', { charIndex: 0, elapsedMs: 0 });
+    tracker.onBoundary('forest trail', { charIndex: 7, elapsedMs: 80 });
+    const cues = tracker.getActiveCues(80);
+    expect(cues[0]?.word).toBe('forest');
+    expect(cues[0]?.viseme).toBe('FV');
+  });
+
+  it('closes the final pending word on onEnd', () => {
+    const tracker = new LiveVisemeCueTracker();
+    tracker.onBoundary('hi there', { charIndex: 0, charLength: 2, elapsedMs: 0 });
+    tracker.onBoundary('hi there', { charIndex: 3, charLength: 5, elapsedMs: 60 });
+    tracker.onEnd(140);
+    const cues = tracker.getActiveCues(140);
+    expect(cues).toHaveLength(2);
+    expect(cues[1]?.word).toBe('there');
+    expect(cues[1]?.durationMs).toBe(80);
+  });
+
+  it('enforces a minimum duration floor on closed cues', () => {
+    const tracker = new LiveVisemeCueTracker();
+    tracker.onBoundary('hi there', { charIndex: 0, charLength: 2, elapsedMs: 0 });
+    tracker.onBoundary('hi there', { charIndex: 3, charLength: 5, elapsedMs: 1 });
+    const cues = tracker.getActiveCues(1);
+    expect(cues[0]?.durationMs).toBeGreaterThanOrEqual(30);
   });
 });

@@ -13,20 +13,23 @@ import {
   getAvailableChoices,
   getNode,
   getStartNode,
-  reachableNodeIds
-} from "./chunk-OUEEJZUN.js";
+  reachableNodeIds,
+  validateTree
+} from "./chunk-D4QPQYL3.js";
 import {
+  LiveVisemeCueTracker,
   classifyWordViseme,
   estimateWordTimings,
   visemeAt,
   wordsToVisemeCues
-} from "./chunk-QF2ZZ5UT.js";
+} from "./chunk-65FVTEHG.js";
 import {
   VoiceDirector,
   WebSpeechVoiceBackend
 } from "./chunk-MJEEJUND.js";
 export {
   DialogueTreeError,
+  LiveVisemeCueTracker,
   VoiceDirector,
   WebSpeechVoiceBackend,
   advance,
@@ -43,6 +46,7 @@ export {
   getStartNode,
   pickLineVariant,
   reachableNodeIds,
+  validateTree,
   visemeAt,
   wordsToVisemeCues
 };

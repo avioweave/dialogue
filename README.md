@@ -58,8 +58,11 @@ behavior on every turn. The one-time authoring step this repo's format is design
   `DialogueTree` JSON document matching the `src/tree.ts` shapes above.
 - The output is committed as a plain JSON/TS asset and reviewed/edited like any other authored
   content — the LLM is a drafting aid for a human author, not a thing the game calls at runtime.
-- `reachableNodeIds()` (already in `src/tree.ts`) is the intended lint check for that tool's
-  output: flag any node the draft left dangling or unreachable before it ships.
+- `validateTree()` (in `src/tree.ts`) is the intended lint check for that tool's output: it flags
+  dangling `next`/choice targets, duplicate choice ids on one node, a missing start node, and any
+  authored node the draft left structurally unreachable from `start`. (`reachableNodeIds()` alone
+  only computes the reachable set — it silently drops broken references rather than flagging them,
+  so it's not sufficient as a lint by itself; `validateTree()` is built on top of it for that reason.)
 - Runtime stays exactly `enter()`/`advance()` over the compiled tree — no network call, no
   inference cost, no non-determinism, regardless of whether the tree was hand-written or
   LLM-drafted.
@@ -88,3 +91,16 @@ v1 (2026-12-31): `src/tree.ts` (tree model + condition evaluation + traversal), 
 73 unit tests (vitest, mocked SpeechSynthesis for the voice layer), and the `docs/` Pages demo
 above. See `avioweave/avioweave` tracker for what's next (real `people` rig hookup, `quests`
 condition wiring).
+
+v1.1 (2027-01-01, genuine-gap audit, see `AUDIT.md`): `validateTree()` in `src/tree.ts` (real
+structural lint -- dangling `next`/choice targets, duplicate choice ids, missing start, authored
+nodes unreachable from start; `reachableNodeIds()` alone did not actually flag broken references,
+only silently drop them). `LiveVisemeCueTracker` in `src/viseme.ts` builds viseme cues from real
+Web Speech `onBoundary` timing instead of only the text-length estimate -- the demo's `onBoundary`
+handler previously logged boundary data but never fed it back into the mouth animation, so the
+rig always ran on estimated timing even when real boundary events were available; it now prefers
+live timing once boundary events start arriving. Demo: wired `validateTree()` into a visible lint
+panel, and gave both sample NPCs personality-flavored variants on every node of the sample tree
+(previously only `greet`/`farewell` varied; the other four nodes spoke identically regardless of
+personality). 84 unit tests total. See `AUDIT.md` for what this pass found was genuinely out of
+scope for a library-level fix.

@@ -1,10 +1,12 @@
 import {
+  LiveVisemeCueTracker,
   classifyWordViseme,
   estimateWordTimings,
   visemeAt,
   wordsToVisemeCues
-} from "./chunk-QF2ZZ5UT.js";
+} from "./chunk-65FVTEHG.js";
 export {
+  LiveVisemeCueTracker,
   classifyWordViseme,
   estimateWordTimings,
   visemeAt,

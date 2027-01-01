@@ -8,6 +8,7 @@ export {
   getNode,
   getStartNode,
   reachableNodeIds,
+  validateTree,
   DialogueTreeError,
 } from './tree.ts';
 export type {
@@ -18,6 +19,7 @@ export type {
   DialogueNode,
   DialogueState,
   DialogueTree,
+  TreeValidationIssue,
 } from './tree.ts';
 
 export { VoiceDirector, WebSpeechVoiceBackend } from './voice.ts';
@@ -36,6 +38,7 @@ export {
   estimateWordTimings,
   visemeAt,
   wordsToVisemeCues,
+  LiveVisemeCueTracker,
 } from './viseme.ts';
 export type { Viseme, VisemeCue, WordTiming } from './viseme.ts';
 
